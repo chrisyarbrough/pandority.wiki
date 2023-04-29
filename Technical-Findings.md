@@ -8,12 +8,32 @@ This appears more difficult than originally anticipated, because the generator i
 
 If we log some information about the working paths to files we get this:
 
-[Init_csc.dll.txt](https://github.com/chrisyarbrough/pandority/files/11324801/Init_csc.dll.txt)
+**csc.dll**
+```
+Directory: /Users/chris.yarbrough/repos/pandority
+BaseDirectory: /Applications/Unity/Hub/Editor/2021.3.21f1/Unity.app/Contents/DotNetSdkRoslyn/
+Exe: /Users/chris.yarbrough/repos/pandority/Packages/com.xarbrough.pandority/SourceGenerator/Pandority.dll
+Calling: /Users/chris.yarbrough/repos/pandority/Packages/com.xarbrough.pandority/SourceGenerator/Pandority.dll
+Entry: /Applications/Unity/Hub/Editor/2021.3.21f1/Unity.app/Contents/DotNetSdkRoslyn/csc.dll
+```
 
-[Init_JetBrains.Roslyn.Worker.exe.txt](https://github.com/chrisyarbrough/pandority/files/11324802/Init_JetBrains.Roslyn.Worker.exe.txt)
+**JetBrains.Roslyn.Worker.exe**
+```
+Directory: /Users/chris.yarbrough/repos/pandority
+BaseDirectory: /Applications/Rider.app/Contents/lib/ReSharperHost/
+Exe: /var/folders/7c/nz0qtwc940gcthwk_r6427q40000gq/T/JB/AssemblyShadowCopies/cdaf592007284d31946565ebf7152100/6/Pandority.dll
+Calling: /var/folders/7c/nz0qtwc940gcthwk_r6427q40000gq/T/JB/AssemblyShadowCopies/cdaf592007284d31946565ebf7152100/6/Pandority.dll
+Entry: /Applications/Rider.app/Contents/lib/ReSharperHost/JetBrains.Roslyn.Worker.exe
+```
 
-[Init_VBCSCompiler.dll.txt](https://github.com/chrisyarbrough/pandority/files/11324803/Init_VBCSCompiler.dll.txt)
-
+**VBCSCompiler.dll**
+```
+Directory: /Applications/Unity/Hub/Editor/2021.3.21f1/Unity.app/Contents/DotNetSdkRoslyn
+BaseDirectory: /Applications/Unity/Hub/Editor/2021.3.21f1/Unity.app/Contents/DotNetSdkRoslyn/
+Exe: /var/folders/7c/nz0qtwc940gcthwk_r6427q40000gq/T/VBCSCompiler/AnalyzerAssemblyLoader/c79da44d70c34cbbb439e6d5271495be/1/Pandority.dll
+Calling: /var/folders/7c/nz0qtwc940gcthwk_r6427q40000gq/T/VBCSCompiler/AnalyzerAssemblyLoader/c79da44d70c34cbbb439e6d5271495be/1/Pandority.dll
+Entry: /Applications/Unity/Hub/Editor/2021.3.21f1/Unity.app/Contents/DotNetSdkRoslyn/VBCSCompiler.dll
+```
 
 Unity runs the source generator inside the Unity project (executing and calling assembly). This is useful because we could place a file next to this assembly and use it for user configuration. Unity starts the process in csc.dll
 
