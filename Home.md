@@ -7,3 +7,5 @@ See the [C# Source Generators Tutorial](https://www.youtube.com/watch?v=IUMZH5Z4
 See the [Technical Findings](https://github.com/chrisyarbrough/pandority/wiki/Technical-Findings) page for random discoveries that may help understand source generators better.
 
 If you are working in JetBrains Rider, you may find the syntax viewer [Rossynt](https://plugins.jetbrains.com/plugin/16902-rossynt) helpful.
+
+To discover Roslyn Syntax types from example code, try-out the [Roslyn Quoter](https://roslynquoter.azurewebsites.net).
