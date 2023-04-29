@@ -1,6 +1,6 @@
-# Loading user configuration into a source generator
+# Concurrency
 
-This appears more difficult than originally anticipated, because the generator is started from multiple different processes:
+The generator is started from multiple different processes when using Unity and Rider:
 
 * /Applications/Unity/Hub/Editor/2021.3.21f1/Unity.app/Contents/DotNetSdkRoslyn/**csc.dll**
 * /Applications/Rider.app/Contents/lib/ReSharperHost/**JetBrains.Roslyn.Worker.exe**
@@ -35,14 +35,60 @@ Calling: /var/folders/7c/nz0qtwc940gcthwk_r6427q40000gq/T/VBCSCompiler/AnalyzerA
 Entry: /Applications/Unity/Hub/Editor/2021.3.21f1/Unity.app/Contents/DotNetSdkRoslyn/VBCSCompiler.dll
 ```
 
-Unity runs the source generator inside the Unity project (executing and calling assembly). This is useful because we could place a file next to this assembly and use it for user configuration. Unity starts the process in csc.dll
-
-**However:**
 When opening the csproj file in Rider, it also starts its own Roslyn process, which uses the AssemblyShadowCopies directory to store temporary copies of the generator library. This is a feature useful for hot reloading individual assemblies, but not implemented in Unity. The _current directory_ is the same as with Unity, however. The other paths point to the shadow copies of the dlls.
 
 The VBCSCompiler is also started by Unity, but its current directory points to the editor installation and executing assembly is in a temporary folder called AnalyzerAssemblyLoader. None of the paths in this case are useful for user configuration.
 
-**Conclusion**
-So it seems the only way to specify a configuration file would be via a well-known path such as the users home directory. This however doesn't make sense for project-specific configuration. A better solution is most likely a custom attribute that needs to be applied to members, classes or assemblies.
+When any of the build tools (e.g. MSBuild or Unity's custom system) start building a user project, one or more source generators are instantiated per assembly. For example:
+```
+Unity
+├── A1
+│   ├── G1
+│   └── G2
+└── A2
+    ├── G1
+    └── G2
 
+Rider
+├── A1
+│   ├── G1
+│   └── G2
+└── A2
+    ├── G1
+    └── G2
+```
+-> 4 instances of each generator can potentially run at the same time.
 
+**User Configuration**
+It would be difficult (and most likely confusing) to use configuration files that are placed relative to the generator DLL.
+Configuration is best handled via hooks in the user assembly (e.g. attributes).
+
+**Logging**
+Relative file paths to output log messages to disk are confusing for the user because they are scattered across multiple different folders. Absolute file paths work better, however they require concurrency-management techniques to avoid non-atomic write issues.
+
+Logging from source generators turns out to be more difficult than anticipated. Here are some approaches:
+
+1)
+A single hardcoded file path that is shared by all generator instances.
+- This works ok for crash logs because if one generator throws, most likely the others will to
+- However, only the last executing generator will surface its information because it overwrites all the previous ones
+- This can be confusing, because if e.g. the generator crashes in Rider (which usually runs faster than Unity), it will show red squiggly lines in the IDE, but Unity might not have the same issue and compile fine. The log is then overwritten by the generator in Unity.
+
+2)
+One file per generator type (e.g. EnumHasFlagGenerator) and user assembly.
+- It is possible to retrieve information about which assembly is being compiled via `GeneratorExecutionContext.Compilation.AssemblyName`
+- This reduces the "collisions" greatly, especially since a single build process (e.g. only Unity) will generally only create one generator per type per assembly.
+- Of course this doesn't eliminate the issue, as it's possible to have two build systems running (Rider and Unity) and they can both compile the same assembly at the same time emitting the same generator types.
+
+3)
+Rolling file buffers.
+- Would solve the issues of information getting lost, assuming the buffer is large enough to host all of the data a developer is interested in within a single session.
+- More complex to implement (this would probably be the point where a logging framework makes more sense).
+- Might be difficult to read when there is contention. It would be possible to add log tags that indicate the process and thread ids to differentiate messages.
+
+4)
+Unique file names (guid or timestamp).
+- Avoids information being overwritten.
+- Can be confusing for users.
+- Fills up the disk space and is difficult to clean, because it is difficult to determine which period of time is the session a developer is interested in.
+- In theory, a single shared session file could mark the last write time of any log process. If a new log process starts and the time has advanced far enough, all files are deleted. Of course, in practice, this could also be confusing and lead to accidental log loss.
