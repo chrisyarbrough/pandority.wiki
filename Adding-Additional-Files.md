@@ -9,8 +9,13 @@ Unity will pass the csc.rsp file to the C# compiler to configure its options. On
 
 In the source generator code, use `GeneratorExecutionContext.AdditionalFiles` to retrieve the path and content of the file.
 
+Alternatively, add `/additionalfile:"Assets/file.txt"` to the "Additional Compiler Options" in the player settings.
+
 ### References
 https://github.com/dotnet/roslyn/blob/main/docs/analyzers/Using%20Additional%20Files.md
 https://docs.unity3d.com/2021.3/Documentation/Manual/CustomScriptingSymbols.html
 https://docs.unity3d.com/2021.3/Documentation/Manual/dotnetProfileAssemblies.html
 
+TODO:
+https://docs.unity3d.com/ScriptReference/Compilation.ScriptCompilerOptions.RoslynAdditionalFilePaths.html
+How are .additionalfile files used?
