@@ -9,7 +9,7 @@ dotnet exec /Applications/Unity/Hub/Editor/2021.3.21f1/Unity.app/Contents/DotNet
 As a replacement for Debugger.Launch add some waiting code:
 
 
-`bool loop = true; while(loop) Thread.Sleep(10);`
+`while (!Debugger.IsAttached) { Thread.Sleep(100); }`
 
 
 Tasks or something else will probably work the same.
@@ -17,5 +17,12 @@ While the compiler is stuck on the infinite loop attach the debugger. Pay attent
 
 <img width="1810" alt="upload_2023-5-3_22-54-41" src="https://user-images.githubusercontent.com/17833862/236311225-ca3e7f03-1988-439e-98aa-a6cdaf3fa413.png">
 
-
-Then, when the debugger hits a breakpoint within the infinite loop, use the evaluate/expression window of your IDE to set the variable to false and continue the code
+If the Debugger.IsAttached property never returns true although you believe it should be working, try this:
+```
+bool spin = true;
+while (spin)
+{
+    Thread.Sleep(100);
+}
+```
+And set a breakpoint in the body of the loop. Then, when the debugger hits the breakpoint, use the evaluate/expression window of your IDE to set the variable to false and continue the code.
