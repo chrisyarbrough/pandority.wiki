@@ -92,3 +92,6 @@ Unique file names (guid or timestamp).
 - Can be confusing for users.
 - Fills up the disk space and is difficult to clean, because it is difficult to determine which period of time is the session a developer is interested in.
 - In theory, a single shared session file could mark the last write time of any log process. If a new log process starts and the time has advanced far enough, all files are deleted. Of course, in practice, this could also be confusing and lead to accidental log loss.
+
+# EditorConfig File
+According to the [Microsoft Docs](https://learn.microsoft.com/en-us/visualstudio/code-quality/use-roslyn-analyzers?view=vs-2022) and the [Source Generators Cookbook](https://github.com/dotnet/roslyn/blob/main/docs/features/source-generators.cookbook.md#access-analyzer-config-properties) it is possible to pass properties from the .editorconfig file into a generator. However, this doesn't seem to be supported in Unity 2021 + JetBrains Rider 2023.
